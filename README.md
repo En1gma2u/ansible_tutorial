@@ -1,3 +1,3 @@
 # ansible_tutorial
 
-This is my awesome Ansible repositoty! 
+This is my awesome Ansible repository! 
