@@ -1,23 +1,13 @@
 ---
-
 - hosts: all
   become: true
   tasks:
 
-  - name: Install Apache2 Package
-    apt:
-      name: apache2
-      state: latest
-  - name : Install TMUX
-    apt:
-      name: tmux
-
-  - name: Update Repository Index
-    apt:
-      update_cache: yes
-
-  - name: Add PHP Support for Apache
-    apt:
-      name: libapache2-mod-php
-      state: latest
-  
+    - name: install apache and php and python3
+      package:
+        name:
+          - "{{ apache_package }}"
+          - "{{ php_package }}"
+          - "{{ python3_package }}"
+        state: latest
+        update_cache: yes
