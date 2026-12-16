@@ -1,0 +1,25 @@
+---
+
+- hosts: all
+  become: true
+  tasks:
+
+  - name: Install Apache2 Package
+    apt:
+      name: apache2
+      state: absent
+
+  - name : Install TMUX
+    apt:
+      name: tmux
+      state: absent
+
+  - name: Update Repository Index
+    apt:
+      update_cache: yes
+
+  - name: Add PHP Support for Apache
+    apt:
+      name: libapache2-mod-php
+      state: absent
+  
