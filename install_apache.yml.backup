@@ -1,0 +1,45 @@
+---
+
+- hosts: all
+  become: true
+  tasks:
+
+  - name: Install Apache2 and PHP Packages for Ubuntu
+    apt:
+      name:
+        - apache2
+        - libapache2-mod-php
+      state: latest
+    when: ansible_facts["distribution"] == "Ubuntu"
+
+  - name: Remove TMUX on Ubuntu
+    apt:
+      name: tmux
+      state: absent
+    when: ansible_facts["distribution"]  == "Ubuntu"
+
+  - name: Update Repository Index on Ubuntu
+    apt:
+      update_cache: yes
+    when: ansible_facts["distribution"] == "Ubuntu"
+
+  - name: Update Repository Index on CentOS
+    dnf:
+      update_cache: yes
+    when: ansible_facts["distribution"] == "CentOS"
+
+
+  - name: Install PHP Package for CentOS
+    dnf:
+      name:
+        - httpd
+        - php
+      state: latest
+    when: ansible_facts["distribution"] == "CentOS"
+
+  - name: Update Python3 on CentOS
+    dnf:
+      name:
+        - python3
+      state: latest
+    when: ansible_facts["distribution"] == "CentOS"
