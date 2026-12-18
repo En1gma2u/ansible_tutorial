@@ -1,0 +1,23 @@
+---
+
+- hosts: all
+  become: true
+  tasks:
+
+  - name: Install Apache2 and PHP Packages for Ubuntu Servers
+    apt:
+      name:
+        - apache2
+        - libapache2-mod-php
+      state: latest
+      update_cache: yes
+    when: ansible_facts["distribution"] == "Ubuntu"
+
+  - name: Install PHP Package for CentOS Servers
+    dnf:
+      name:
+        - httpd
+        - php
+      state: latest
+      update_cache: yes
+    when: ansible_facts["distribution"] == "CentOS"

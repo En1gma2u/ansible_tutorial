@@ -1,0 +1,86 @@
+---
+
+- hosts: all
+  become: true
+  pre_tasks:
+
+  - name: install updates (CentOS)
+    tags: always
+    dnf:
+      update_only: yes
+      update_cache: yes
+    when: ansible_facts["distribution"] == "CentOS"
+
+  - name: install updates (Ubuntu)
+    tags: always
+    apt:
+      upgrade: dist
+      update_cache: yes
+    when: ansible_facts["distribution"] == "Ubuntu"
+
+
+- hosts: web_servers
+  become: true
+  tasks:
+
+  - name: Install Apache2 and PHP Packages for Ubuntu Servers
+    tags: apache,apache,ubuntu
+    apt:
+      name:
+        - apache2
+        - libapache2-mod-php
+      state: latest
+    when: ansible_facts["distribution"] == "Ubuntu"
+
+  - name: Install PHP Package for CentOS Servers
+    tags: apache,centos,httpd
+    dnf:
+      name:
+        - httpd
+        - php
+      state: latest
+    when: ansible_facts["distribution"] == "CentOS"
+
+- hosts: db_servers
+  become: true
+  tasks:
+
+  - name: install mariadb package (CentOS)
+    tags: centos,db,mariadb
+    dnf:
+      name: mariadb
+      state: latest
+    when: ansible_facts["distribution"] == "CentOS"
+
+  - name: install Mariadb Server (Ubuntu)
+    tags: db,mariadb,ubuntu
+    apt:
+      name: mariadb-server
+      state: latest
+    when: ansible_facts["distribution"] == "Ubuntu"
+
+- hosts: file_servers
+  become: true
+  tasks:
+
+  - name: install samba package
+    tags: samba
+    package:
+      name: samba
+      state: latest
+
+- hosts: web_servers
+  become: true
+  tasks:
+
+  - name: install tree (Ubuntu)
+    apt:
+      name: tree
+      state: latest
+    when: ansible_facts["distribution"] == "Ubuntu"
+
+  - name: install tree (CentOS)
+    dnf: 
+      name: tree
+      state: latest
+    when: ansible_facts["distribution"] == "CentOS"
