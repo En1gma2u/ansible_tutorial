@@ -30,7 +30,7 @@
 
   - name: Install terraform
     unarchive:
-      src: https://releases.hashicorp.com/terraform/0.12.28/terraform_0.12.28_linux_amd64.zip
+      src: https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_linux_amd64.zip
       dest: /usr/local/bin
       remote_src: yes
       validate_certs: no 
@@ -60,6 +60,39 @@
         - php
       state: latest
     when: ansible_facts["distribution"] == "CentOS"
+  
+  - name: Check if httpd is running
+    tags: apache,centos,httpd
+    shell: pgrep -x httpd
+    register: httpd_running
+    failed_when: false
+    changed_when: false
+    when: ansible_facts["distribution"] == "CentOS"
+
+  - name: Start httpd on CentOS container
+    tags: apache,centos,httpd
+    command: httpd
+    when:
+      - ansible_facts["distribution"] == "CentOS"
+      - httpd_running.rc != 0  
+  
+  - name: Change email address for admin
+    tags: apache,centos,httpd
+    lineinfile:
+      path: /etc/httpd/conf/httpd.conf
+      regexp: '^ServerAdmin\s+'
+      line: 'ServerAdmin somebody@somewhere.net'
+    when: ansible_facts["distribution"] == "CentOS"
+    register: httpd_config
+
+
+  - name: Reload httpd after configuration change
+    tags: apache,centos,httpd
+    command: httpd -k graceful
+    when:
+      - ansible_facts["distribution"] == "CentOS"
+      - httpd_config.changed
+  
    
   - name: copy default html file for site
     tags: apache,apache2,httpd
