@@ -4,19 +4,34 @@
   become: true
   pre_tasks:
 
-  - name: install updates (CentOS)
+  - name: update repo cache (CentOS)
     tags: always
     dnf:
-      update_only: yes
       update_cache: yes
+    changed_when: false
     when: ansible_facts["distribution"] == "CentOS"
 
-  - name: install updates (Ubuntu)
+  - name: update repo cache (Ubuntu)
     tags: always
     apt:
-      upgrade: dist
       update_cache: yes
+    changed_when: false
     when: ansible_facts["distribution"] == "Ubuntu"
+
+
+- hosts: all
+  become: true
+  tasks:
+
+
+    - name: Add SSH key for simone
+      tags: always
+      authorized_key:
+        user: simone
+        key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPlaCXhGYH1vkRBhyxmcg+UAtOaQcqCWmDTag643ONSS cotto@AFITBDHLR54"
+
+
+
 
 
 - hosts: workstations
@@ -33,7 +48,7 @@
       src: https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_linux_amd64.zip
       dest: /usr/local/bin
       remote_src: yes
-      validate_certs: no 
+      validate_certs: no
       mode: 755
       owner: root
       group: root
@@ -60,7 +75,7 @@
         - php
       state: latest
     when: ansible_facts["distribution"] == "CentOS"
-  
+
   - name: Check if httpd is running
     tags: apache,centos,httpd
     shell: pgrep -x httpd
@@ -74,8 +89,8 @@
     command: httpd
     when:
       - ansible_facts["distribution"] == "CentOS"
-      - httpd_running.rc != 0  
-  
+      - httpd_running.rc != 0
+
   - name: Change email address for admin
     tags: apache,centos,httpd
     lineinfile:
@@ -92,16 +107,16 @@
     when:
       - ansible_facts["distribution"] == "CentOS"
       - httpd_config.changed
-  
-   
+
+
   - name: copy default html file for site
     tags: apache,apache2,httpd
-    copy: 
+    copy:
       src: default_site.html
       dest: /var/www/html/index.html
       owner: root
       group: root
-      mode: 0644 
+      mode: 0644
 
 - hosts: db_servers
   become: true
@@ -142,7 +157,7 @@
     when: ansible_facts["distribution"] == "Ubuntu"
 
   - name: install tree (CentOS)
-    dnf: 
+    dnf:
       name: tree
       state: latest
     when: ansible_facts["distribution"] == "CentOS"
