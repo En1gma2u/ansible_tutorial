@@ -1,0 +1,48 @@
+- name: Install Apache2 and PHP Packages for Ubuntu Servers
+  tags: apache,apache,ubuntu
+  apt:
+    name:
+      - apache2
+      - libapache2-mod-php
+    state: latest
+  when: ansible_facts["distribution"] == "Ubuntu"
+
+- name: Install PHP Package for CentOS Servers
+  tags: apache,centos,httpd
+  dnf:
+    name:
+      - httpd
+      - php
+    state: latest
+  when: ansible_facts["distribution"] == "CentOS"
+
+- name: Check if httpd is running
+  tags: apache,centos,httpd
+  shell: pgrep -x httpd
+  register: httpd_running
+  failed_when: false
+  changed_when: false
+  when: ansible_facts["distribution"] == "CentOS"
+
+
+
+- name: Start httpd on CentOS container
+  tags: apache,centos,httpd
+  command: httpd
+  when:
+    - ansible_facts["distribution"] == "CentOS"
+    - httpd_running.rc != 0
+- name: Change email address for admin
+  tags: apache,centos,httpd
+  lineinfile:
+    path: /etc/httpd/conf/httpd.conf
+    regexp: ^ServerAdmin\s+
+    line: ServerAdmin somebody@somewhere.net
+  when: ansible_facts["distribution"] == "CentOS"
+  register: httpd_config
+- name: Reload httpd after configuration change
+  tags: apache,centos,httpd
+  command: httpd -k graceful
+  when:
+    - ansible_facts["distribution"] == "CentOS"
+    - httpd_config.changed
