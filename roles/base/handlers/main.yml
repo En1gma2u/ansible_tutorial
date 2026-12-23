@@ -1,0 +1,3 @@
+- name: restart_sshd
+  command: kill -HUP 1
+  when: ansible_facts["distribution"] == "CentOS"
